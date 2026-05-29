@@ -7,6 +7,7 @@
   --accent: #0f766e;
   --accent-strong: #0b5f58;
   --accent-soft: #dff4f0;
+  --danger: #b91c1c;
   --warn: #a16207;
   --paper-shadow: 0 22px 60px rgba(26, 38, 46, 0.17);
   color: var(--ink);
@@ -24,12 +25,15 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
 button {
   color: inherit;
+  cursor: pointer;
 }
 
 .app-shell {
@@ -40,10 +44,10 @@ button {
 
 .topbar {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: minmax(220px, 1fr) auto auto;
   align-items: center;
-  gap: 16px;
-  padding: 0 18px;
+  gap: 14px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--line);
   background: #fff;
 }
@@ -61,27 +65,48 @@ button {
 
 .brand span,
 .canvas-head p,
-.page-size {
+.page-size,
+.panel-head p,
+.empty {
   color: var(--muted);
   font-size: 12px;
 }
 
+.segmented,
+.top-actions,
+.button-grid,
+.add-node {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .segmented {
-  display: inline-flex;
+  gap: 0;
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
 }
 
 .segmented button,
-.ghost-button {
-  min-height: 34px;
-  border: 0;
+.top-actions button,
+.file-button,
+.button-grid button,
+.add-node button,
+.json-editor button,
+.json-field button {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
   background: #fff;
-  padding: 0 12px;
+  padding: 0 10px;
   font-size: 12px;
   font-weight: 650;
-  cursor: pointer;
+}
+
+.segmented button {
+  border: 0;
+  border-radius: 0;
 }
 
 .segmented button + button {
@@ -93,15 +118,19 @@ button {
   color: #fff;
 }
 
-.ghost-button {
-  border: 1px solid var(--line);
-  border-radius: 6px;
+.file-button {
+  display: inline-grid;
+  place-items: center;
+}
+
+.file-button input {
+  display: none;
 }
 
 .workspace {
   min-height: 0;
   display: grid;
-  grid-template-columns: 270px minmax(620px, 1fr) 340px;
+  grid-template-columns: 300px minmax(620px, 1fr) 390px;
 }
 
 .panel {
@@ -119,7 +148,7 @@ button {
 }
 
 .panel-head {
-  padding: 14px 16px 12px;
+  padding: 13px 14px 10px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -132,15 +161,50 @@ button {
 .panel-head p,
 .empty {
   margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 12px;
   line-height: 1.45;
 }
 
+.page-tabs,
 .layers,
 .fields,
-.inspector-section {
+.inspector-section,
+.json-editor,
+.add-node {
   padding: 10px;
+}
+
+.page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page-tabs button {
+  min-height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.page-tabs button.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.button-grid {
+  padding: 0 10px 10px;
+}
+
+.button-grid button {
+  flex: 1;
+}
+
+.add-node select {
+  min-width: 0;
+  flex: 1;
 }
 
 .layer-row {
@@ -155,7 +219,6 @@ button {
   background: transparent;
   padding: 7px;
   text-align: left;
-  cursor: pointer;
 }
 
 .layer-row:hover,
@@ -196,10 +259,6 @@ button {
   font-size: 11px;
 }
 
-.state-pill.is-hidden {
-  color: var(--warn);
-}
-
 .canvas-zone {
   min-height: 0;
   overflow: auto;
@@ -229,8 +288,6 @@ button {
 
 .paper {
   position: relative;
-  width: 595px;
-  height: 842px;
   margin: 0 auto 32px;
   background: #fff;
   box-shadow: var(--paper-shadow);
@@ -242,12 +299,13 @@ button {
   background: transparent;
   padding: 0;
   text-align: left;
-  cursor: pointer;
+  touch-action: none;
 }
 
 .pdf-node.is-selected {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+  z-index: 2;
 }
 
 .pdf-node.is-hidden {
@@ -279,6 +337,18 @@ button {
   border-top: 1px solid #d1d5db;
 }
 
+.resize-handle {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: var(--accent);
+  cursor: nwse-resize;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -303,24 +373,50 @@ th {
   font-size: 11px;
 }
 
-.fields {
+.fields,
+.json-editor,
+.json-field,
+.subpanel {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
-.fields label {
+.fields {
+  padding-bottom: 14px;
+}
+
+.fields label,
+.json-field label,
+.source-row label,
+.rect-grid label,
+.subpanel label {
   display: grid;
-  gap: 6px;
+  gap: 5px;
   color: #374151;
   font-size: 12px;
   font-weight: 700;
 }
 
-.fields input:not([type="checkbox"]) {
+input:not([type="checkbox"]),
+select,
+textarea {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 8px 9px;
+  background: #fff;
+  padding: 7px 8px;
+}
+
+textarea {
+  min-height: 150px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.json-editor textarea {
+  min-height: 260px;
 }
 
 .check-row {
@@ -333,14 +429,42 @@ th {
   height: 16px;
 }
 
+.rect-grid,
+.source-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.color-row {
+  display: grid;
+  grid-template-columns: 54px repeat(4, minmax(0, 1fr)) auto;
+  gap: 6px;
+  align-items: end;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.subpanel {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px;
+  background: #fbfcfd;
+}
+
 .inspector-section {
   border-top: 1px solid var(--line);
+}
+
+.padded {
+  padding: 12px;
 }
 
 pre {
   max-height: 230px;
   overflow: auto;
-  margin: 10px 0 0;
+  margin: 0;
   border-radius: 6px;
   background: #101418;
   color: #cfe8df;
@@ -364,13 +488,13 @@ pre {
 }
 
 .error {
-  color: #b91c1c;
+  color: var(--danger);
   font-size: 12px;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .workspace {
-    grid-template-columns: 230px minmax(580px, 1fr);
+    grid-template-columns: 260px minmax(580px, 1fr);
   }
 
   .inspector-panel {
@@ -392,7 +516,7 @@ pre {
   }
 
   .layers-panel {
-    max-height: 210px;
+    max-height: 260px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }

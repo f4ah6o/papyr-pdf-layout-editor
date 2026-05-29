@@ -1,4 +1,10 @@
-import { createResolveRequest, defaultBindings, type PdfResolveResult } from './shared/sample.js';
+import {
+  createPdfLayoutData,
+  createResolveRequest,
+  createSampleDocument,
+  defaultBindings,
+  type PdfResolveResult
+} from './shared/sample.js';
 
 export interface Env {
   ASSETS: Fetcher;
@@ -8,7 +14,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/sample') {
-      return json(createResolveRequest(defaultBindings, 'editor_preview'));
+      return json(createResolveRequest(createSampleDocument(), createPdfLayoutData(defaultBindings), 'editor_preview'));
     }
     if (url.pathname === '/api/resolve-pdf-layout') {
       if (request.method !== 'POST') {

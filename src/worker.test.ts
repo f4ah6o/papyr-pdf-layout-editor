@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import worker, { type Env } from './worker.js';
-import { createResolveRequest, defaultBindings } from './shared/sample.js';
+import {
+  createPdfLayoutData,
+  createResolveRequest,
+  createSampleDocument,
+  defaultBindings
+} from './shared/sample.js';
 
 vi.mock('@f12o/papyr-moonbit-bridge', () => ({
   resolvePdfLayoutJson: (input: { document?: { id?: string }; mode?: string }) => ({
@@ -24,7 +29,7 @@ describe('worker', () => {
     const response = await worker.fetch(
       new Request('https://example.test/api/resolve-pdf-layout', {
         method: 'POST',
-        body: JSON.stringify(createResolveRequest(defaultBindings, 'editor_preview'))
+        body: JSON.stringify(createResolveRequest(createSampleDocument(), createPdfLayoutData(defaultBindings), 'editor_preview'))
       }),
       env
     );

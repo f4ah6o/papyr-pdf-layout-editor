@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('resolves editor preview and render output', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Invoice template' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Invoice' })).toBeVisible();
   const preview = page.getByLabel('PDF page preview');
   await expect(preview.getByText('INV-100')).toBeVisible();
   await expect(preview.getByText('{{items.quantity}}')).toBeVisible();

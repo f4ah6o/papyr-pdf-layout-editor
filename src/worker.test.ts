@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import worker, { type Env } from './worker.js';
+import worker from './worker.js';
 import {
   createPdfLayoutData,
   createResolveRequest,
@@ -27,7 +27,7 @@ describe('worker', () => {
 
   it('resolves PDF layout requests', async () => {
     const response = await worker.fetch(
-      new Request('https://example.test/api/resolve-pdf-layout', {
+      incomingRequest('https://example.test/api/resolve-pdf-layout', {
         method: 'POST',
         body: JSON.stringify(createResolveRequest(createSampleDocument(), createPdfLayoutData(defaultBindings), 'editor_preview'))
       }),
@@ -43,7 +43,7 @@ describe('worker', () => {
 
   it('rejects invalid JSON', async () => {
     const response = await worker.fetch(
-      new Request('https://example.test/api/resolve-pdf-layout', {
+      incomingRequest('https://example.test/api/resolve-pdf-layout', {
         method: 'POST',
         body: '{'
       }),
@@ -52,3 +52,7 @@ describe('worker', () => {
     expect(response.status).toBe(400);
   });
 });
+
+function incomingRequest(input: string, init?: RequestInit): Request<unknown, IncomingRequestCfProperties<unknown>> {
+  return new Request(input, init) as Request<unknown, IncomingRequestCfProperties<unknown>>;
+}

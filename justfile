@@ -1,6 +1,6 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-demo_item := "papyr-pdf-layout-editor-cloudflare-dev"
+cloudflare_environment := "papyr-pdf-layout-editor-cloudflare-dev"
 
 typecheck:
   pnpm run typecheck
@@ -11,17 +11,29 @@ test:
 build:
   pnpm run build
 
-dev item=demo_item:
-  opz run {{item}} -- pnpm run dev
+dev:
+  pnpm run dev
+
+dev-opz environment=cloudflare_environment:
+  opz run --environment {{environment}} -- pnpm run dev
+
+worker-types:
+  pnpm run worker:types
+
+worker-types-check:
+  pnpm run worker:types:check
 
 e2e:
   pnpm run e2e
 
-deploy-preview item=demo_item:
-  opz run {{item}} -- pnpm run deploy:preview
+deploy-preview-dry-run environment=cloudflare_environment:
+  opz run --environment {{environment}} -- pnpm run deploy:preview:dry-run
 
-deploy-production item=demo_item:
-  opz run {{item}} -- pnpm run deploy
+deploy-production-dry-run environment=cloudflare_environment:
+  opz run --environment {{environment}} -- pnpm run deploy:dry-run
 
-github-secrets item=demo_item:
-  opz github-secret --repo f4ah6o/papyr-pdf-layout-editor {{item}}
+deploy-preview environment=cloudflare_environment:
+  opz run --environment {{environment}} -- pnpm run deploy:preview
+
+deploy-production environment=cloudflare_environment:
+  opz run --environment {{environment}} -- pnpm run deploy

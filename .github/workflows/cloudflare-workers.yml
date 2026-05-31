@@ -1,0 +1,118 @@
+name: Cloudflare Workers
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Worker environment to deploy"
+        required: true
+        default: preview
+        type: choice
+        options:
+          - preview
+          - production
+      dry_run:
+        description: "Validate deployment without publishing"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  OPZ_ENVIRONMENT: ${{ vars.OPZ_ENVIRONMENT || 'papyr-pdf-layout-editor-cloudflare-dev' }}
+
+jobs:
+  validate:
+    name: Validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Test
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Check generated Worker types
+        run: pnpm run worker:types:check
+
+  deploy:
+    name: Manual deploy
+    if: github.event_name == 'workflow_dispatch'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.29.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Install 1Password CLI
+        uses: 1password/install-cli-action@v2
+
+      - name: Install opz
+        run: cargo install opz --locked
+
+      - name: Deploy with 1Password runtime injection
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          case "${{ inputs.target }}:${{ inputs.dry_run }}" in
+            preview:true)
+              opz run --environment "$OPZ_ENVIRONMENT" -- pnpm run deploy:preview:dry-run
+              ;;
+            preview:false)
+              opz run --environment "$OPZ_ENVIRONMENT" -- pnpm run deploy:preview
+              ;;
+            production:true)
+              opz run --environment "$OPZ_ENVIRONMENT" -- pnpm run deploy:dry-run
+              ;;
+            production:false)
+              opz run --environment "$OPZ_ENVIRONMENT" -- pnpm run deploy
+              ;;
+            *)
+              echo "Unsupported deploy target or dry_run value" >&2
+              exit 1
+              ;;
+          esac
